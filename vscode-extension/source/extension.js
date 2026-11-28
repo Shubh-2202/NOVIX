@@ -1057,13 +1057,26 @@ function activate(context) {
     const workspaceRoot = workspace ? workspace.uri.fsPath : path.dirname(editor.document.uri.fsPath);
     const config = vscode.workspace.getConfiguration('novix');
     const configuredFile = config.get('interpreterFile', 'novix.py');
+    // Prefer an explicitly configured or workspace-local interpreter. If none
+    // exists, fall back to the interpreter bundled inside this VS Code extension.
+    const bundledInterpreter = path.join(__dirname, 'runtime', 'novix.py');
     const candidates = path.isAbsolute(configuredFile)
-      ? [configuredFile]
-      : [path.join(workspaceRoot, configuredFile), path.join(path.dirname(editor.document.uri.fsPath), configuredFile)];
-    const interpreterFile = candidates.find(candidate => fs.existsSync(candidate) && fs.statSync(candidate).isFile());
+      ? [configuredFile, bundledInterpreter]
+      : [
+          path.join(workspaceRoot, configuredFile),
+          path.join(path.dirname(editor.document.uri.fsPath), configuredFile),
+          bundledInterpreter
+        ];
+    const interpreterFile = candidates.find(candidate => {
+      try {
+        return fs.existsSync(candidate) && fs.statSync(candidate).isFile();
+      } catch (error) {
+        return false;
+      }
+    });
     if (!interpreterFile) {
       const choice = await vscode.window.showErrorMessage(
-        `NOVIX interpreter not found. Expected '${configuredFile}' in the workspace folder.`,
+        `NOVIX interpreter not found. Checked workspace paths and bundled runtime '${bundledInterpreter}'.`,
         'Open NOVIX Settings'
       );
       if (choice) vscode.commands.executeCommand('workbench.action.openSettings', 'novix.interpreterFile');

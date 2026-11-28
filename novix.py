@@ -1209,11 +1209,13 @@ def evaluate_node(node):
         if name == "out":
             args = [evaluate_node(arg) for arg in node.args]
             def format_output(value):
+                """Convert NOVIX values to printable text, including nested arrays."""
                 if value is None:
                     return "null"
                 if isinstance(value, list):
                     return "[" + ", ".join(format_output(item) for item in value) + "]"
-                return value
+                # join() requires strings; returning raw ints/floats breaks out(arr).
+                return str(value)
             print(*(format_output(arg) for arg in args))
             return None
 
