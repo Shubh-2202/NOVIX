@@ -1,5 +1,4 @@
-# NOVIX v1.9.1
-
+# NOVIX 2.0.1
 **NOVIX** is an interpreted programming language with its own syntax, interpreter, standard library, and Visual Studio Code extension.
 
 ## Project Structure
@@ -110,12 +109,16 @@ The automated QA suite covers interpreter regression tests, parser and semantic 
 
 ## Documentation
 
-Additional documentation and QA reports are available in the `docs/` directory.
+The complete language reference is available in the `docs/` directory:
 
+- [Complete Language Reference (Markdown)](docs/NOVIX_Complete_Documentation.md) â€” read directly on GitHub.
+- [Complete Documentation Notebook](docs/NOVIX_Complete_Documentation.ipynb) â€” open in Jupyter Notebook or VS Code.
+
+The guide covers NOVIX syntax, data types, operators, arrays and all array methods, strings and string methods, control flow, functions, modules, OOP, advanced OOP, exceptions, CLI usage, and VS Code debugging.
 ## Project Version
 
-Current project version: **1.9.1**
-
+Current Windows runtime / All-in-One installer version: **2.0.1**  
+VS Code Marketplace extension version: **1.9.7**
 ## License
 
 See the LICENSE file for licensing terms.
