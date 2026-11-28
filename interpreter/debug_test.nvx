@@ -1,0 +1,10 @@
+import novix.stdf
+
+fn calculate(a, b) {
+    total = a + b
+    result = total * 2
+    return result
+}
+
+answer = calculate(10, 20)
+out(answer)

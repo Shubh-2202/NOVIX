@@ -1,0 +1,20 @@
+NOVIX v1.9.0 AUTOMATED QA
+
+PASS - novix.py Python compilation
+PASS - novix_debug_runtime.py Python compilation
+PASS - Existing interpreter regression tests: 6/6
+PASS - Imported module class constructor using `new student_module.Student(...)`
+PASS - String length method: text.length() -> 5 for "NOVIX"
+PASS - Array length property: items.length -> 3 for [10, 20, 30]
+PASS - Debug adapter Python compilation
+PASS - DAP integration: entry pause, breakpoint hit, scope evaluation, continue, termination
+PASS - VS Code extension JavaScript syntax check
+PASS - Language server/parser/semantic JavaScript syntax checks
+PASS - VSIX archive structure and package metadata check
+
+MANUAL CHECK STILL REQUIRED
+- Install the VSIX in the user's local VS Code and confirm toolbar icon appearance.
+- Run two different .nvx files and confirm only one NOVIX Runner terminal is reused.
+- Press F5, set a breakpoint, and confirm VS Code shows a distinct Debug session.
+
+The automated DAP integration test passed; local VS Code graphical behavior is not asserted by this report.

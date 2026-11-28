@@ -1,0 +1,11 @@
+import novix.stdf
+import core_symbols
+
+fn usage_02(seed) {
+    engine = new PhaseTwoEngine()
+    score = core_symbols.calculateScore(seed, 2)
+    out(engine.describe())
+    return score + core_symbols.sharedValue
+}
+
+result_02 = usage_02(20)

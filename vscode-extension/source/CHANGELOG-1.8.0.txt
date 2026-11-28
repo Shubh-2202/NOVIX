@@ -1,0 +1,20 @@
+NOVIX Language Support 1.8.0 — Phase 3 completion release
+
+- Added dependency-free NOVIX tokenizer and structural parser/index.
+- Added lexical scope tree, parameter binding, duplicate declaration checks and delimiter diagnostics.
+- Added literal-based variable type inference (int, float, bool, string, array, class construction).
+- Added type inlay hints to the VS Code extension.
+- Added parser-backed semantic token model while preserving Phase 2 providers.
+- Added standalone JSON-RPC/LSP stdio server (initialize, sync, diagnostics, completion,
+  hover, definition, references, safe rename, document/workspace symbols, semantic tokens,
+  and type inlay hints).
+- Added workspace file indexing for .nvx files, capped at 500 files and excluding common generated folders.
+- Rename refuses ambiguous declarations and scopes local references to the declaring lexical scope.
+- Added parser, semantic, and LSP integration tests.
+
+Limitations:
+- The parser is structural/token-based, not a complete grammar or compiler front end.
+- Type inference is intentionally conservative and literal-based.
+- LSP rename is conservative; ambiguous symbol graphs are rejected.
+- The standalone LSP server speaks stdio JSON-RPC and must be launched by an LSP-capable client.
+- Manual UI verification is still needed in each target VS Code setup.

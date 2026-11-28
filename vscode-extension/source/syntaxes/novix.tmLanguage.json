@@ -1,0 +1,202 @@
+{
+  "scopeName": "source.novix",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#fstrings"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#keywords"
+    },
+    {
+      "include": "#constants"
+    },
+    {
+      "include": "#functions"
+    },
+    {
+      "include": "#classes"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "include": "#operators"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.double-slash.novix",
+          "match": "//.*$"
+        }
+      ]
+    },
+    "fstrings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.novix",
+          "begin": "f\\s*(\")",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.string.begin.novix"
+            }
+          },
+          "end": "\"",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.end.novix"
+            }
+          },
+          "patterns": [
+            {
+              "name": "constant.character.escape.novix",
+              "match": "\\\\."
+            },
+            {
+              "name": "variable.other.interpolated.novix",
+              "begin": "`",
+              "beginCaptures": {
+                "0": {
+                  "name": "punctuation.section.interpolation.begin.novix"
+                }
+              },
+              "end": "`",
+              "endCaptures": {
+                "0": {
+                  "name": "punctuation.section.interpolation.end.novix"
+                }
+              },
+              "patterns": [
+                {
+                  "include": "$self"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.single.novix",
+          "begin": "f\\s*(')",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.string.begin.novix"
+            }
+          },
+          "end": "'",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.end.novix"
+            }
+          },
+          "patterns": [
+            {
+              "name": "constant.character.escape.novix",
+              "match": "\\\\."
+            },
+            {
+              "name": "variable.other.interpolated.novix",
+              "begin": "`",
+              "beginCaptures": {
+                "0": {
+                  "name": "punctuation.section.interpolation.begin.novix"
+                }
+              },
+              "end": "`",
+              "endCaptures": {
+                "0": {
+                  "name": "punctuation.section.interpolation.end.novix"
+                }
+              },
+              "patterns": [
+                {
+                  "include": "$self"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.novix",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.novix",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.single.novix",
+          "begin": "'",
+          "end": "'",
+          "patterns": [
+            {
+              "name": "constant.character.escape.novix",
+              "match": "\\\\."
+            }
+          ]
+        }
+      ]
+    },
+    "keywords": {
+      "name": "keyword.control.novix",
+      "match": "\\b(import|class|interface|abstract|inherits|implements|fn|return|if|else|while|for|in|break|continue|try|catch|finally|throw|new|static|public|private|protected)\\b"
+    },
+    "constants": {
+      "patterns": [
+        {
+          "name": "constant.language.novix",
+          "match": "\\b(true|false|null|none)\\b"
+        },
+        {
+          "name": "variable.language.novix",
+          "match": "\\b(this|super)\\b"
+        }
+      ]
+    },
+    "functions": {
+      "patterns": [
+        {
+          "name": "entity.name.function.novix",
+          "match": "\\b(?<=fn\\s)[A-Za-z_][A-Za-z0-9_]*\\b"
+        },
+        {
+          "name": "support.function.novix",
+          "match": "\\b(out|print|input)\\b(?=\\s*\\()"
+        }
+      ]
+    },
+    "classes": {
+      "patterns": [
+        {
+          "name": "entity.name.type.class.novix",
+          "match": "\\b(?<=class\\s)[A-Za-z_][A-Za-z0-9_]*\\b"
+        },
+        {
+          "name": "entity.name.type.interface.novix",
+          "match": "\\b(?<=interface\\s)[A-Za-z_][A-Za-z0-9_]*\\b"
+        }
+      ]
+    },
+    "numbers": {
+      "name": "constant.numeric.novix",
+      "match": "\\b\\d+(\\.\\d+)?\\b"
+    },
+    "operators": {
+      "name": "keyword.operator.novix",
+      "match": "(\\+|-|\\*|/|%|==|!=|<=|>=|=|<|>|\\+=|-=)"
+    }
+  }
+}

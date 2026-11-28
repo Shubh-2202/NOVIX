@@ -1,0 +1,18 @@
+import novix.stdf
+
+sharedValue = 42
+
+fn calculateScore(base, bonus) {
+    return base + bonus + sharedValue
+}
+
+class PhaseTwoEngine {
+    name = "NOVIX"
+    version = 2
+    fn describe() {
+        return f "`this.name` Phase `this.version`"
+    }
+    fn run(inputValue) {
+        return calculateScore(inputValue, this.version)
+    }
+}

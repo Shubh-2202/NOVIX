@@ -1,0 +1,20 @@
+NOVIX v1.9.0 - Reliability and Runtime Fixes
+
+Interpreter
+- Module namespaces can now construct exported NOVIX classes directly:
+  new student_module.Student("Shubh", 95)
+- String length uses the method form: text.length().
+- Array length remains the property form: items.length.
+- The debugger runtime is synchronized with the interpreter for these fixes.
+
+VS Code extension
+- Run reuses one dedicated NOVIX Runner terminal instead of creating a new terminal on every run.
+- Run and Debug have distinct toolbar icons and separate execution paths.
+- Run executes in the integrated terminal; Debug starts the NOVIX Debug Adapter Protocol session.
+
+Validation
+- Interpreter Python compilation passed.
+- Existing interpreter regression suite: 6/6 passed.
+- Module class + string/array length regression program passed.
+- Debug Adapter Protocol integration test is run as part of the package QA.
+- VS Code graphical UI behavior still requires a local VS Code smoke test.

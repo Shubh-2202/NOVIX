@@ -1,0 +1,19 @@
+NOVIX Language Support 1.6.1 — Phase 2 Final QA Build
+
+Debugger accuracy
+- Debug runtime now records each function frame with its call-site line.
+- DAP stackTrace reports the active frame at the paused statement and caller frames at their recorded invocation lines.
+- Backward compatibility is retained for older name-only call-stack entries.
+
+Validation executed in the build environment
+- Node syntax check: extension.js and diagnostics test harness.
+- Python bytecode compilation: novix_dap.py and novix_debug_runtime.py.
+- Diagnostics tests: valid source, unsupported null, function arity mismatch, and unclosed delimiters.
+- DAP stack trace unit test: nested frames returned with expected names and line numbers.
+- Runtime load test: 50,000 loop iterations, 100,028 source-hook events, recursion depth 10, factorial(10), and accumulated sum.
+- VSIX ZIP integrity and package/manifest version consistency.
+
+Known limitations
+- This is not a full parser or language server; diagnostics and workspace indexing remain lightweight static analysis.
+- DAP source locations for imported module files and complex nested expressions remain approximate.
+- Full interactive VS Code UI testing (breakpoint clicks, pause/step controls, and variable panes) must still be confirmed on the user's machine.

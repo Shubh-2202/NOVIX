@@ -1,0 +1,4 @@
+import novix.stdf
+import greeter
+
+greeter.greet("Shubh", "Hello")

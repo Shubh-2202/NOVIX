@@ -1,0 +1,24 @@
+NOVIX Phase 2 Stabilization — v1.6.2
+
+Validated in the build environment:
+- extension.js and diagnostics harness JavaScript syntax checks
+- Python compilation for DAP adapter, bundled debug runtime, and DAP tests
+- Diagnostics tests: valid program, unsupported null, arity mismatch, unclosed delimiters
+- Scope diagnostics: same-named locals in separate functions remain separate; local parameters and assignments resolve within their function
+- Foreach completion uses NOVIX colon syntax
+- DAP stack trace unit test with nested frames and expected source lines
+- DAP adapter integration test: entry stop, line breakpoint, expression evaluation while paused, continue, and termination
+- Uploaded novix.py regression suite: 6/6 passed
+- Uploaded main.nvx and heavy test program executed with expected outputs
+- Bundled debug runtime has the same 33 top-level function/class definitions as the uploaded interpreter snapshot
+- VSIX package JSON, manifest version, and ZIP integrity checks
+
+Expected runtime outputs verified:
+- factorial(10): 3628800
+- sum(0..49999): 1249975000
+- cross-file greeting: Hello, Shubh
+
+Conservative behavior:
+- Rename is cancelled if matching declarations are ambiguous, duplicate declarations exist in the declaration file, or references appear in another file. This prevents broad, unsafe edits until a semantic language server can resolve symbols precisely.
+- Diagnostics remain lightweight static analysis, not a complete parser. Complex nested closures and arbitrary expressions may not be fully understood.
+- Interactive VS Code UI behavior (gutter breakpoint clicks, step toolbar, and rendered Variables/Call Stack panes) must still be confirmed in the user's installed VS Code session.

@@ -1,0 +1,14 @@
+﻿# NOVIX Changelog
+
+## v1.9.1 - Terminal and Toolbar Correction
+
+- Runner terminal lookup searches the existing VS Code terminal list by the exact name `NOVIX Runner` before creating a terminal.
+- Runner reference is module-scoped and reattached during extension activation.
+- Terminal close events clear the cached reference.
+- Run and Debug commands use distinct custom SVG icons (green Play and amber Debug).
+- Run and Debug remain separate commands; Debug starts a NOVIX DAP session.
+
+### Validation
+
+- Source-level checks and package integrity checks are performed for this build.
+- Actual VS Code graphical UI and terminal behaviour require confirmation in the user's VS Code installation.

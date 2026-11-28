@@ -1,0 +1,19 @@
+NOVIX Language Support 1.7.0 — Phase 3 Foundation
+
+Added a dependency-free semantic analysis foundation:
+- NOVIX lexical scanner with comment/string exclusion and source-offset preservation.
+- Semantic token classification for keywords, classes, interfaces, functions, parameters, variables, properties, literals and operators.
+- Document highlights for identifier occurrences.
+- Brace-based folding ranges.
+- Parameter-name inlay hints for locally declared function signatures.
+- Quick fix to add the required `import novix.stdf` statement.
+- Semantic engine unit tests.
+
+Compatibility:
+- Retains the Phase 2 extension providers, formatter, snippets, Code Runner and DAP adapter.
+- No external npm dependencies introduced.
+
+Limitations:
+- This is an embedded semantic engine foundation, not yet a separate standards-compliant Language Server Protocol process.
+- Semantic classification and parameter hints are lexical and may be incomplete for complex nested or overloaded constructs.
+- Workspace-wide type resolution, parser-grade diagnostics, safe semantic rename and full LSP transport are future Phase 3 milestones.

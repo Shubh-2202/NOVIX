@@ -1,0 +1,11 @@
+import novix.stdf
+import student_module
+
+s = new student_module.Student("Shubh", 95)
+s.display()
+
+text = "NOVIX"
+out(text.length())
+
+arr = [10, 20, 30]
+out(arr.length)

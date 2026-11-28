@@ -1,0 +1,16 @@
+NOVIX Language Support 1.6.2 — Phase 2 Stabilization
+
+Safety and correctness fixes
+- Rename now refuses ambiguous declarations, duplicate same-file declarations, and cross-file references it cannot semantically resolve. It edits only a uniquely indexed declaration's own file. This favors safe cancellation over potentially damaging broad replacements.
+- Function parameters are indexed as local declarations for definition lookup and ambiguity checks.
+- Undefined-variable diagnostics now use a conservative function-scope approximation for parameters and local assignments instead of treating every function-local name as globally visible.
+- Corrected foreach completion and added a dedicated foreach snippet using NOVIX's `for (item : items)` syntax.
+- Preserved the bundled debugger runtime and DAP adapter; no claim of full VS Code UI integration testing is made.
+
+Validation
+- Node syntax checks, diagnostics scope tests, package JSON validation, Python compilation, DAP stack test, and VSIX archive integrity.
+
+Known limitations
+- This remains lightweight static analysis, not a complete parser or language server. Nested closures, complex expression scopes, imported-module semantic rename, and imported-module debugger source mapping remain approximate or intentionally unsupported.
+- Cross-file rename is deliberately cancelled when references exist outside the declaration file.
+- Full interactive VS Code debugger verification must still be performed in the user's VS Code session.

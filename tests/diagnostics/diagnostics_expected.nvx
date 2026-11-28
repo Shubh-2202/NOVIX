@@ -1,0 +1,13 @@
+// INTENTIONALLY INVALID: open this file in VS Code to inspect diagnostics.
+// Do NOT execute this file in the NOVIX interpreter.
+import novix.stdf
+import unused_module
+
+fn greet(name) {
+    out("Hello", name)
+}
+
+value = null
+result = unknownIdentifier + 1
+greet("Shubh", "extra")
+items = [1, 2, 3]

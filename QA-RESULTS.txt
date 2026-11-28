@@ -1,0 +1,35 @@
+NOVIX PHASE 2 — BUNDLE QA RESULTS
+=================================
+
+Artifacts bundled:
+- Interpreter source and sample programs from the user's latest novix_python(1).zip
+- VS Code extension v1.6.2 VSIX
+- Unpacked extension source and debugger adapter/runtime
+- Interpreter regression tests
+- Heavy runtime stress test
+- Multi-file IDE workspace fixtures
+- Diagnostics negative-test fixture
+- QA and debugger documentation
+
+Checks executed during bundle assembly:
+1. Python compilation: PASS (novix.py, test_novix.py)
+2. Interpreter unit tests: PASS (6/6)
+3. main.nvx execution: PASS; output 60
+4. Heavy runtime test: PASS; final outputs 3628800 and 1249975000
+5. JavaScript syntax: PASS (extension.js, novix_formatter.js)
+6. Diagnostics smoke test: PASS
+7. Debugger Python compilation: PASS
+8. DAP stack-trace test: PASS; frames inner:42, middle:17, outer:5
+9. DAP adapter integration test: PASS; entry and breakpoint stop reasons observed
+10. VSIX ZIP integrity: PASS
+11. VSIX package version: 1.6.2
+
+Limitations / manual checks still required:
+- Full interactive VS Code UI testing has not been performed in this container.
+- Manually verify gutter breakpoints, conditional breakpoint UI, Pause/Continue,
+  Step Over/Into/Out, Variables, Call Stack, and Debug Console in VS Code.
+- Static analysis is heuristic and is not equivalent to a full semantic LSP.
+- Ambiguous rename requests are intentionally declined for safety.
+
+This report records the tests actually run during bundle assembly. It does not
+claim that every possible NOVIX program or every VS Code UI workflow is proven.

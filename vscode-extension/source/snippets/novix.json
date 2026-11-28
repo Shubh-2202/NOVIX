@@ -1,0 +1,62 @@
+{
+  "NOVIX program": {
+    "prefix": "novix",
+    "body": [
+      "import novix.stdf",
+      "",
+      "out(\"${1:Hello NOVIX}\")"
+    ],
+    "description": "Basic NOVIX program"
+  },
+  "Function": {
+    "prefix": "fn",
+    "body": [
+      "fn ${1:functionName}(${2:args}) {",
+      "    ${3:// code}",
+      "}"
+    ],
+    "description": "NOVIX function"
+  },
+  "Class": {
+    "prefix": "class",
+    "body": [
+      "class ${1:ClassName} {",
+      "    ${2:public} fn ${3:method}() {",
+      "        ${4:// code}",
+      "    }",
+      "}"
+    ],
+    "description": "NOVIX class"
+  },
+  "Try catch finally": {
+    "prefix": "trycatch",
+    "body": [
+      "try {",
+      "    ${1:// risky code}",
+      "}",
+      "catch(error) {",
+      "    out(error)",
+      "}",
+      "finally {",
+      "    ${2:// cleanup}",
+      "}"
+    ],
+    "description": "NOVIX exception handling"
+  },
+  "Interpolated string": {
+    "prefix": "fstr",
+    "body": [
+      "out(f \"${1:Value}: `${2:variable}`\")"
+    ],
+    "description": "NOVIX interpolated string"
+  },
+  "Foreach loop": {
+    "prefix": "foreach",
+    "body": [
+      "for (${1:item} : ${2:items}) {",
+      "    $0",
+      "}"
+    ],
+    "description": "NOVIX foreach loop (colon syntax)"
+  }
+}

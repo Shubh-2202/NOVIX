@@ -1,0 +1,21 @@
+import novix.stdf
+
+fn factorial(n) {
+    if(n <= 1) {
+        return 1
+    }
+    return n * factorial(n - 1)
+}
+
+fn accumulate(limit) {
+    total = 0
+    i = 0
+    while(i < limit) {
+        total = total + i
+        i = i + 1
+    }
+    return total
+}
+
+out(factorial(10))
+out(accumulate(50000))

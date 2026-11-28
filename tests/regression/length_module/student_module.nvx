@@ -1,0 +1,15 @@
+import novix.stdf
+class Student {
+    name = ""
+    marks = 0
+
+    Student(n, m) {
+        this.name = n
+        this.marks = m
+    }
+
+    fn display() {
+        out(this.name)
+        out(this.marks)
+    }
+}

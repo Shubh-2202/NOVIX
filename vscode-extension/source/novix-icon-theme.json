@@ -1,0 +1,10 @@
+{
+  "iconDefinitions": {
+    "_novix": {
+      "iconPath": "./icons/novix.svg"
+    }
+  },
+  "fileExtensions": {
+    "nvx": "_novix"
+  }
+}

@@ -1,0 +1,21 @@
+NOVIX PHASE 3 v1.8.0 — AUTOMATED QA REPORT
+
+PASS: extension.js, novix_parser.js, novix_semantic.js, novix-language-server.js syntax checks
+PASS: Phase 3 semantic foundation tests (7 assertions)
+PASS: Parser/scope/type/diagnostic tests (10 assertions)
+PASS: Standalone LSP integration (initialize, diagnostics, cross-file definition, completion, semantic tokens, inlay hints, references, rename, shutdown)
+PASS: Phase 2 diagnostics tests
+PASS: DAP stack trace test
+PASS: DAP integration test (entry + breakpoint stop reasons)
+PASS: Interpreter regression suite (6/6)
+PASS: main.nvx output = 60
+PASS: heavy stress output = 3628800 and 1249975000
+PASS: VSIX ZIP integrity and package/manifest version 1.8.0
+PASS: Phase 3 complete ZIP integrity
+
+LIMITATIONS / NOT CLAIMED
+- Parser is structural/token-based, not a full formal NOVIX grammar/compiler front end.
+- Type inference is conservative and literal-based.
+- Ambiguous rename is rejected.
+- Standalone LSP speaks stdio JSON-RPC; it is not auto-connected to the bundled VS Code extension through vscode-languageclient. External LSP-capable clients can launch it.
+- Manual UI validation of VS Code decorations, inlay hint rendering, and external LSP client setup is environment-dependent and not automated here.

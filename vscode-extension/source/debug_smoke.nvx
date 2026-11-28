@@ -1,0 +1,8 @@
+import novix.stdf
+x = 2
+fn add(a, b) {
+    total = a + b
+    return total
+}
+y = add(x, 3)
+out(y)

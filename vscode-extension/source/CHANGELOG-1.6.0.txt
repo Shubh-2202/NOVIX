@@ -1,0 +1,26 @@
+NOVIX Language Support 1.6.0 — Phase 2 Consolidated Release
+
+Diagnostics
+- Reports use of the unsupported `null` literal for the bundled NOVIX runtime.
+- Warns when an imported workspace module is not referenced in the current file.
+- Retains delimiter matching, malformed declaration, duplicate type, conservative unknown-variable and function-arity diagnostics.
+
+Workspace code intelligence
+- Rename now performs a preflight check and cancels when the name has zero or multiple indexed declarations, avoiding broad edits across ambiguous same-name symbols.
+- Find References limits results to the current file when duplicate declarations across workspace files make global text matching ambiguous.
+- Existing F12, Workspace Symbols, Hover, Signature Help, Completion, snippets and formatting remain included.
+
+Debugger
+- Correctly records runtime exceptions for the adapter exit code.
+- Bundled runtime source-hook smoke test passes.
+
+Validation performed
+- JavaScript syntax check passed.
+- Python bytecode compilation passed for the DAP adapter and bundled runtime.
+- Diagnostics smoke tests passed for a valid program, unsupported null, and unused import warning.
+- Bundled debugger runtime smoke test passed and observed function call-stack hook events.
+
+Known limitations
+- The language index remains regex/lightweight static analysis, not a full parser or semantic language server.
+- Safe rename intentionally refuses ambiguous or unindexed names; overloads and repeated same-name declarations may therefore require manual rename.
+- Debug adapter protocol has not been end-to-end exercised inside the user's VS Code session in this build. Stack frame source-line mapping remains approximate for nested calls.
