@@ -1,4 +1,10 @@
-﻿# NOVIX Changelog
+﻿## v1.9.5 - NOVIX Method Autocomplete
+
+- Added context-aware array method completions.
+- Added string method completions.
+- Improved receiver type detection for typed array declarations.
+- Preserved existing NOVIX language features.
+# NOVIX Changelog
 
 ## v1.9.1 - Terminal and Toolbar Correction
 
@@ -12,3 +18,4 @@
 
 - Source-level checks and package integrity checks are performed for this build.
 - Actual VS Code graphical UI and terminal behaviour require confirmation in the user's VS Code installation.
+

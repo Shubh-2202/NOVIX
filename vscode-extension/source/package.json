@@ -2,7 +2,7 @@
   "name": "novix-language-support",
   "displayName": "NOVIX Language Support",
   "description": "NOVIX language support with persistent reusable runner terminal and distinct Run/Debug actions.",
-  "version": "1.9.4",
+  "version": "1.9.5",
   "publisher": "novix-community",
   "engines": {
     "vscode": "^1.80.0"

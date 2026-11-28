@@ -1011,6 +1011,82 @@ function activate(context) {
           }
         }
 
+        // Built-in NOVIX collection and string methods. Infer the receiver type
+        // from its most recent simple assignment or an explicit type annotation.
+        if (access) {
+          const receiver = access[1];
+          const receiverPrefix = access[2] || "";
+          const escapedReceiver = receiver.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+          const currentSource = doc.getText();
+          const assignmentRe = new RegExp(
+            "(?:^|\\n)\\s*(?:let\\s+|var\\s+)?" + escapedReceiver +
+            "\\s*(?::\\s*([A-Za-z_]\\w*))?\\s*=(?!=)\\s*([^\\n;]+)", "gm"
+          );
+          let assignment, lastAssignment = null;
+          while ((assignment = assignmentRe.exec(currentSource))) {
+            if (assignment.index < doc.offsetAt(position)) lastAssignment = assignment;
+          }
+
+          let receiverType = lastAssignment?.[1]?.toLowerCase() || "";
+          const initializer = lastAssignment?.[2]?.trim() || "";
+          if (!receiverType) {
+            if (initializer.startsWith("[")) receiverType = "array";
+            else if (/^['\"`]/.test(initializer)) receiverType = "string";
+            else if (/^-?\\d+(?:\\.\\d+)?$/.test(initializer)) receiverType = "number";
+          }
+          if (receiverType === "str" || receiverType === "text") receiverType = "string";
+
+          const methodGroups = {
+            array: [
+              ["length", "Returns the number of elements", ""],
+              ["sum", "Returns the sum of numeric elements", ""],
+              ["average", "Returns the average of numeric elements", ""],
+              ["max", "Returns the largest element", ""],
+              ["min", "Returns the smallest element", ""],
+              ["sort", "Sorts the array in place", ""],
+              ["reverse", "Reverses the array in place", ""],
+              ["unique", "Returns unique elements in first-occurrence order", ""],
+              ["count", "Counts occurrences of a value", "value"],
+              ["contains", "Checks whether a value exists", "value"],
+              ["push", "Adds a value to the end of the array", "value"],
+              ["pop", "Removes and returns the last element", ""],
+              ["insert", "Inserts a value at an index", "index, value"],
+              ["remove", "Removes an element at an index", "index"],
+              ["clear", "Removes all elements", ""]
+            ],
+            string: [
+              ["uppercase", "Converts text to uppercase", ""],
+              ["lowercase", "Converts text to lowercase", ""],
+              ["trim", "Removes surrounding whitespace", ""],
+              ["substring", "Extracts part of a string", "start, end"],
+              ["replace", "Replaces matching text", "old, new"],
+              ["split", "Splits text into an array", "separator"],
+              ["join", "Joins string elements", "separator"],
+              ["repeat", "Repeats text", "count"],
+              ["reverse", "Returns the reversed string", ""],
+              ["pad", "Pads a string to a target length", "length"],
+              ["contains", "Checks whether text is present", "text"],
+              ["count", "Counts occurrences of text", "text"],
+              ["startsWith", "Checks the beginning of a string", "text"],
+              ["endsWith", "Checks the ending of a string", "text"]
+            ]
+          };
+
+          const methods = methodGroups[receiverType] || [];
+          for (const [name, description, params] of methods) {
+            if (!name.startsWith(receiverPrefix)) continue;
+            const item = new vscode.CompletionItem(name, vscode.CompletionItemKind.Method);
+            item.detail = `NOVIX ${receiverType} method`;
+            item.documentation = new vscode.MarkdownString(description);
+            const snippetArgs = params
+              ? params.split(", ").map((label, index) => "$" + "{" + (index + 1) + ":" + label + "}").join(", ")
+              : "";
+            item.insertText = new vscode.SnippetString(`${name}(${snippetArgs})`);
+            item.sortText = `0_${name}`;
+            items.push(item);
+          }
+        }
+
         // Offer parameter names as completion hints inside a function body.
         // This is intentionally conservative: only parameters of the nearest
         // enclosing function are suggested, not every parameter in the file.
@@ -1057,26 +1133,13 @@ function activate(context) {
     const workspaceRoot = workspace ? workspace.uri.fsPath : path.dirname(editor.document.uri.fsPath);
     const config = vscode.workspace.getConfiguration('novix');
     const configuredFile = config.get('interpreterFile', 'novix.py');
-    // Prefer an explicitly configured or workspace-local interpreter. If none
-    // exists, fall back to the interpreter bundled inside this VS Code extension.
-    const bundledInterpreter = path.join(__dirname, 'runtime', 'novix.py');
     const candidates = path.isAbsolute(configuredFile)
-      ? [configuredFile, bundledInterpreter]
-      : [
-          path.join(workspaceRoot, configuredFile),
-          path.join(path.dirname(editor.document.uri.fsPath), configuredFile),
-          bundledInterpreter
-        ];
-    const interpreterFile = candidates.find(candidate => {
-      try {
-        return fs.existsSync(candidate) && fs.statSync(candidate).isFile();
-      } catch (error) {
-        return false;
-      }
-    });
+      ? [configuredFile]
+      : [path.join(workspaceRoot, configuredFile), path.join(path.dirname(editor.document.uri.fsPath), configuredFile)];
+    const interpreterFile = candidates.find(candidate => fs.existsSync(candidate) && fs.statSync(candidate).isFile());
     if (!interpreterFile) {
       const choice = await vscode.window.showErrorMessage(
-        `NOVIX interpreter not found. Checked workspace paths and bundled runtime '${bundledInterpreter}'.`,
+        `NOVIX interpreter not found. Expected '${configuredFile}' in the workspace folder.`,
         'Open NOVIX Settings'
       );
       if (choice) vscode.commands.executeCommand('workbench.action.openSettings', 'novix.interpreterFile');
