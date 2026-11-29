@@ -22,3 +22,14 @@ htmlcov/
 
 .DS_Store
 Thumbs.db
+/build/
+/dist/
+*.bak
+*.backup
+*.before-*
+/NOVIX_1.9.6_Backup_*/
+/NOVIX_1.9.6_Patch/
+/NOVIX_2.0.2_Runtime_Version_Fix/
+/NOVIX_Extension_1.9.4_Patch/
+/NOVIX_Docs_Upload_v2/
+/FIX_NOVIX_1.9.9_ACTIVATION_AND_PACKAGE/

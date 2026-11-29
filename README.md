@@ -1,4 +1,4 @@
-# NOVIX 2.0.1
+# NOVIX 2.0.2
 **NOVIX** is an interpreted programming language with its own syntax, interpreter, standard library, and Visual Studio Code extension.
 
 ## Project Structure
@@ -17,7 +17,7 @@ NOVIX/
 │       ├── package.json
 │       ├── extension.js
 │       ├── novix_dap.py
-│       └── novix-language-support-1.9.1.vsix
+│       └── novix-language-support-1.10.0.vsix
 ├── README.md
 └── .gitignore
 ```
@@ -33,22 +33,26 @@ NOVIX/
 - Built-in string utilities
 - Exception handling
 - VS Code syntax highlighting and snippets
-- Custom source-level debugger
+- Custom source-level debugger (bundled; no system Python required)
+- Standalone Windows runtime and Python-independent VS Code Run/Debug
+- One-time prompt to enable NOVIX `.nvx` file icons
 
 ## Installation
 
 ### Requirements
 
-- Python 3
-- Visual Studio Code
-- NOVIX project files
+- Windows 10/11 x64
+- Visual Studio Code 1.80 or newer
+- NOVIX 2.0.2 All-in-One installer
+
+**End users do not need to install Python.** The installer includes the standalone NOVIX runtime, and the VS Code extension bundles its own debugger executable. Python is used only when building NOVIX from source.
 
 ### Run a NOVIX program
 
 Open PowerShell in the `interpreter` directory:
 
 ```powershell
-python novix.py main.nvx
+novix main.nvx
 ```
 
 Every NOVIX source file should begin with:
@@ -59,10 +63,10 @@ import novix.stdf
 
 ## Visual Studio Code Extension
 
-The installable extension is located at:
+The installable extension (version 1.10.0) is located at:
 
 ```text
-vscode-extension/source/novix-language-support-1.9.1.vsix
+vscode-extension/source/novix-language-support-1.10.0.vsix
 ```
 
 Install it using:
@@ -111,14 +115,15 @@ The automated QA suite covers interpreter regression tests, parser and semantic 
 
 The complete language reference is available in the `docs/` directory:
 
-- [Complete Language Reference (Markdown)](docs/NOVIX_Complete_Documentation.md) â€” read directly on GitHub.
-- [Complete Documentation Notebook](docs/NOVIX_Complete_Documentation.ipynb) â€” open in Jupyter Notebook or VS Code.
+- [Complete Language Reference (Markdown)](docs/NOVIX_Complete_Documentation.md) — read directly on GitHub.
+- [Complete Documentation Notebook](docs/NOVIX_Complete_Documentation.ipynb) — open in Jupyter Notebook or VS Code.
 
 The guide covers NOVIX syntax, data types, operators, arrays and all array methods, strings and string methods, control flow, functions, modules, OOP, advanced OOP, exceptions, CLI usage, and VS Code debugging.
 ## Project Version
 
-Current Windows runtime / All-in-One installer version: **2.0.1**  
-VS Code Marketplace extension version: **1.9.7**
+Current Windows All-in-One installer version: **2.0.2**
+VS Code extension version: **1.10.0**
+The NOVIX interpreter implementation is Python-based internally, but the Windows end-user installer bundles the runtime and debugger so a separate Python installation is not required.
 ## License
 
 See the LICENSE file for licensing terms.

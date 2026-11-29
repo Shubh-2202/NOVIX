@@ -52,7 +52,7 @@ The executable bundles the runtime so end users do not need a separate Python in
 
 ### Project and runtime version labels
 
-The GitHub installer/release is named **2.0.1**. The installed runtime currently reports **`NOVIX Runtime 2.0.0-dev`** from `novix --version`. The VS Code language-support extension release documented here is **1.9.7**. These are separate version labels for the installer, runtime and editor extension.
+The GitHub installer/release is named **2.0.1**. The installed runtime currently reports **`NOVIX Runtime 2.0.2`** from `novix --version`. The VS Code language-support extension release documented here is **1.9.7**. These are separate version labels for the installer, runtime and editor extension.
 
 ---
 

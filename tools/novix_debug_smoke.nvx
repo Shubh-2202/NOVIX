@@ -1,0 +1,2 @@
+import novix.stdf
+out("NOVIX_DEBUG_SMOKE_OK")

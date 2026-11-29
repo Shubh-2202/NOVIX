@@ -9,29 +9,22 @@ Language support for **NOVIX** (`.nvx`) files in Visual Studio Code. The extensi
 - **Run current file** using a reusable `NOVIX Runner` terminal.
 - **Source-level debugging** with breakpoints, Continue, Step Over, local-variable inspection, and Call Stack inspection.
 - **Language tooling** including diagnostics, completion, cross-file definition support, semantic tokens, and inlay hints.
-- **Document formatting** and the NOVIX file icon theme.
+- **Document formatting** and a one-time prompt to enable the NOVIX file icon theme.
+- **Python-independent Run and Debug** using the installed `novix.exe` runtime and bundled `novix-debug.exe` adapter.
 
 ## Requirements
 
+- Windows 10/11 x64.
 - Visual Studio Code 1.80 or newer.
-- Python 3 installed and available on your `PATH` (or configured with `novix.interpreterPath`).
-- The NOVIX interpreter and standard-library files. Get them from the [NOVIX GitHub repository](https://github.com/Shubh-2202/NOVIX).
+- The NOVIX 2.0.2 All-in-One installer (includes `novix.exe` and this extension).
+
+A separate system Python installation is **not required** for running or debugging NOVIX programs. Python is used only by contributors who build the interpreter/debugger from source.
 
 ## Setup
 
-1. Install this extension from the Visual Studio Marketplace.
-2. Clone or download the [NOVIX repository](https://github.com/Shubh-2202/NOVIX).
-3. Open the NOVIX project folder in VS Code.
-4. If needed, open **Preferences: Open Workspace Settings (JSON)** and set the interpreter paths. For the repository layout, use:
-
-```json
-{
-  "novix.interpreterPath": "python",
-  "novix.interpreterFile": "interpreter/novix.py"
-}
-```
-
-5. Open a `.nvx` file. NOVIX programs should import the standard library at the start:
+1. Run the NOVIX 2.0.2 All-in-One installer; it installs the runtime and this extension when VS Code is detected.
+2. Restart VS Code so the NOVIX runtime is available on `PATH`.
+3. Open a `.nvx` file. On first use, choose **Enable NOVIX Icons** when prompted if you want the NOVIX file icon theme. NOVIX programs should import the standard library at the start:
 
 ```novix
 import novix.stdf

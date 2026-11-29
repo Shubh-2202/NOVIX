@@ -527,7 +527,40 @@ function getFunctionSignatures(document) {
   return result;
 }
 
+
+async function offerNovixFileIcons(context) {
+  const stateKey = "novix.fileIconThemePrompted";
+  if (context.globalState.get(stateKey)) return;
+
+  const workbench = vscode.workspace.getConfiguration("workbench");
+  const currentTheme = workbench.get("iconTheme");
+  if (currentTheme === "novix-icons") {
+    await context.globalState.update(stateKey, true);
+    return;
+  }
+
+  const choice = await vscode.window.showInformationMessage(
+    "Enable NOVIX file icons for .nvx files?",
+    "Enable NOVIX Icons",
+    "Keep Current Theme"
+  );
+
+  if (choice === "Enable NOVIX Icons") {
+    try {
+      await workbench.update("iconTheme", "novix-icons", vscode.ConfigurationTarget.Global);
+      await context.globalState.update(stateKey, true);
+      vscode.window.showInformationMessage("NOVIX file icons are now enabled.");
+    } catch (error) {
+      vscode.window.showErrorMessage(`Could not enable NOVIX file icons: ${error.message}`);
+    }
+  } else if (choice === "Keep Current Theme") {
+    await context.globalState.update(stateKey, true);
+  }
+}
+
 function activate(context) {
+  // Ask once whether to activate the contributed NOVIX file icon theme.
+  void offerNovixFileIcons(context);
   // Reattach to an existing Runner terminal instead of creating another one.
   const findRunnerTerminal = () => vscode.window.terminals.find(t => t.name === "NOVIX Runner" && t.exitStatus === undefined);
   novixRunnerTerminal = findRunnerTerminal();
@@ -1132,51 +1165,27 @@ function activate(context) {
     const workspace = vscode.workspace.getWorkspaceFolder(editor.document.uri);
     const workspaceRoot = workspace ? workspace.uri.fsPath : path.dirname(editor.document.uri.fsPath);
     const config = vscode.workspace.getConfiguration('novix');
-    const configuredFile = config.get('interpreterFile', 'novix.py');
-    // The interpreter ships with this extension, so a new/empty workspace can
-    // run .nvx files without copying novix.py into every project. An explicit
-    // absolute interpreter path remains supported as a user override.
-    const bundledInterpreter = path.join(__dirname, 'runtime', 'novix.py');
-    const candidates = path.isAbsolute(configuredFile)
-      ? [configuredFile, bundledInterpreter]
-      : [
-          path.join(workspaceRoot, configuredFile),
-          path.join(path.dirname(editor.document.uri.fsPath), configuredFile),
-          bundledInterpreter
-        ];
-    const interpreterFile = candidates.find(candidate => {
-      try {
-        return fs.existsSync(candidate) && fs.statSync(candidate).isFile();
-      } catch (error) {
-        return false;
-      }
-    });
-    if (!interpreterFile) {
-      const choice = await vscode.window.showErrorMessage(
-        `NOVIX bundled runtime is missing from this extension installation. Reinstall NOVIX Language Support. Expected: '${bundledInterpreter}'.`,
-        'Open NOVIX Settings'
-      );
-      if (choice) vscode.commands.executeCommand('workbench.action.openSettings', 'novix.interpreterFile');
-      return;
-    }
-    const python = config.get('interpreterPath', 'python');
+    const runtimePath = config.get('runtimePath', 'novix');
+    // Use the standalone NOVIX CLI installed by the All-in-One installer.
+    // Normal Run no longer requires a system Python installation.
+    const sourceDirectory = path.dirname(editor.document.uri.fsPath);
+
     // Reuse the same named terminal even if the extension was reactivated.
-    // VS Code's terminal list is the source of truth; the module reference is only a cache.
     const existingRunner = findRunnerTerminal();
     if (existingRunner) {
       novixRunnerTerminal = existingRunner;
     } else if (!novixRunnerTerminal || novixRunnerTerminal.exitStatus !== undefined) {
       novixRunnerTerminal = vscode.window.createTerminal({
         name: 'NOVIX Runner',
-        cwd: path.dirname(editor.document.uri.fsPath)
+        cwd: sourceDirectory
       });
     }
     novixRunnerTerminal.show(true);
-    // PowerShell call operator and literal-path quoting handle executable/source paths with spaces.
+
     const psQuote = value => "'" + String(value).replace(/'/g, "''") + "'";
-    const sourceDirectory = path.dirname(editor.document.uri.fsPath);
+    const missingMessage = `NOVIX runtime '${runtimePath}' was not found. Re-run the NOVIX All-in-One installer, restart VS Code, or set novix.runtimePath to the full path of novix.exe.`;
     novixRunnerTerminal.sendText(
-      `Set-Location -LiteralPath ${psQuote(sourceDirectory)}; & ${psQuote(python)} ${psQuote(interpreterFile)} ${psQuote(editor.document.uri.fsPath)}`
+      `Set-Location -LiteralPath ${psQuote(sourceDirectory)}; $novix = Get-Command -Name ${psQuote(runtimePath)} -CommandType Application -ErrorAction SilentlyContinue; if ($null -eq $novix) { Write-Error ${psQuote(missingMessage)} } else { & $($novix.Source) ${psQuote(editor.document.uri.fsPath)} }`
     );
   });
   context.subscriptions.push(runCommand);
@@ -1202,14 +1211,31 @@ function activate(context) {
     }
   };
 
-  // VS Code requires a separately registered DebugAdapterDescriptorFactory.
+  // The debug adapter is shipped as a self-contained Windows executable.
+  // This keeps debugging independent of a system Python installation.
   const debugAdapterFactory = {
     createDebugAdapterDescriptor(session) {
+      const path = require('path');
+      const fs = require('fs');
       const config = vscode.workspace.getConfiguration('novix');
-      const python = config.get('interpreterPath', 'python');
-      const adapter = require('path').join(__dirname, 'novix_dap.py');
-      const cwd = require('path').dirname(session.configuration.program);
-      return new vscode.DebugAdapterExecutable(python, [adapter], { cwd });
+      const configuredAdapter = config.get('debugAdapterPath', '');
+      const bundledAdapter = path.join(__dirname, 'bin', 'win32-x64', 'novix-debug.exe');
+      const adapter = configuredAdapter
+        ? (path.isAbsolute(configuredAdapter)
+            ? configuredAdapter
+            : path.resolve(vscode.workspace.workspaceFolders?.[0]?.uri.fsPath || __dirname, configuredAdapter))
+        : bundledAdapter;
+
+      if (!fs.existsSync(adapter)) {
+        const message = configuredAdapter
+          ? `NOVIX debugger executable was not found at '${adapter}'. Reinstall NOVIX Language Support or correct novix.debugAdapterPath.`
+          : `Bundled NOVIX debugger is missing: '${bundledAdapter}'. Reinstall NOVIX Language Support.`;
+        vscode.window.showErrorMessage(message);
+        return undefined;
+      }
+
+      const cwd = path.dirname(session.configuration.program);
+      return new vscode.DebugAdapterExecutable(adapter, [], { cwd });
     }
   };
 

@@ -2111,13 +2111,55 @@ def format_novix_error(error, filename=None):
 # MAIN
 # ==========================================
 
+NOVIX_VERSION = "2.0.2"
+
+
+def print_cli_help():
+    print("NOVIX Runtime", NOVIX_VERSION)
+    print()
+    print("Usage:")
+    print("  novix <file.nvx>       Run a NOVIX source file")
+    print("  novix run <file.nvx>   Run a NOVIX source file")
+    print("  novix --version        Show runtime version")
+    print("  novix --help           Show this help message")
+
+
+def main(argv=None):
+    args = list(sys.argv[1:] if argv is None else argv)
+
+    if not args or args[0] in ("--help", "-h", "help"):
+        print_cli_help()
+        return 0
+
+    if args[0] in ("--version", "-v", "version"):
+        print("NOVIX Runtime", NOVIX_VERSION)
+        return 0
+
+    if args[0] == "run":
+        args = args[1:]
+
+    if not args:
+        print_cli_help()
+        return 0
+
+    if args[0].startswith("-"):
+        print(f"NOVIX ERROR: Unknown option '{args[0]}'".replace("NOVIX", "NOVIX"))
+        print("Use 'novix --help' to see available commands.")
+        return 2
+
+    if len(args) > 1:
+        print("NOVIX ERROR: This version accepts one source file at a time.")
+        print_cli_help()
+        return 2
+
+    filename = args[0]
+    try:
+        run_file(filename)
+        return 0
+    except Exception as error:
+        print(format_novix_error(error, filename))
+        return 1
+
+
 if __name__ == "__main__":
-    if len(sys.argv) < 2:
-        print("NOVIX Interpreter")
-        print("Usage: python novix.py main.nvx")
-    else:
-        try:
-            run_file(sys.argv[1])
-        except Exception as error:
-            print(format_novix_error(error, sys.argv[1]))
-            sys.exit(1)
+    sys.exit(main())

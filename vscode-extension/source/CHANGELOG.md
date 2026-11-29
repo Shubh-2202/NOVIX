@@ -1,4 +1,15 @@
-﻿## [1.9.4] - 2026-11-28
+# NOVIX Language Support Changelog
+
+## 1.10.0
+- Added a one-time prompt to enable the NOVIX `.nvx` file icon theme without requiring users to open the File Icon Theme picker manually.
+- Added a bundled, self-contained NOVIX Debug Adapter executable; debugging no longer requires a system Python installation.
+- Kept Run Current File on the standalone `novix` runtime.
+- Removed Python interpreter settings from the end-user extension configuration.
+
+## 1.9.7
+- Restored the NOVIX Marketplace icon using the bundled PNG asset.
+
+## [1.9.4] - 2026-11-28
 
 - Fixed array output formatting in the bundled NOVIX interpreter.
 - `out(arr)` now supports numeric, mixed-type, and nested arrays.

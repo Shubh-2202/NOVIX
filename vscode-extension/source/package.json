@@ -1,199 +1,198 @@
 {
-    "name":  "novix-language-support",
-    "displayName":  "NOVIX Language Support",
-    "description":  "NOVIX language support with persistent reusable runner terminal and distinct Run/Debug actions.",
-    "version":  "1.9.7",
-    "publisher":  "novix-community",
-    "engines":  {
-                    "vscode":  "^1.80.0"
+    "name": "novix-language-support",
+    "displayName": "NOVIX Language Support",
+    "description": "NOVIX language support with standalone runtime integration, bundled Python-free debugger, automatic file-icon setup, and Run/Debug actions.",
+    "version": "1.10.0",
+    "publisher": "novix-community",
+    "engines": {
+        "vscode": "^1.80.0"
+    },
+    "categories": [
+        "Programming Languages"
+    ],
+    "contributes": {
+        "breakpoints": [
+            {
+                "language": "novix"
+            }
+        ],
+        "languages": [
+            {
+                "id": "novix",
+                "aliases": [
+                    "NOVIX",
+                    "novix"
+                ],
+                "extensions": [
+                    ".nvx"
+                ],
+                "configuration": "./language-configuration.json"
+            }
+        ],
+        "grammars": [
+            {
+                "language": "novix",
+                "scopeName": "source.novix",
+                "path": "./syntaxes/novix.tmLanguage.json"
+            }
+        ],
+        "snippets": [
+            {
+                "language": "novix",
+                "path": "./snippets/novix.json"
+            }
+        ],
+        "iconThemes": [
+            {
+                "id": "novix-icons",
+                "label": "NOVIX Icons",
+                "path": "./novix-icon-theme.json"
+            }
+        ],
+        "commands": [
+            {
+                "command": "novix.showSuggestions",
+                "title": "NOVIX: Show Code Suggestions"
+            },
+            {
+                "command": "novix.runCurrentFile",
+                "title": "NOVIX: Run Current File",
+                "icon": {
+                    "light": "./icons/run.svg",
+                    "dark": "./icons/run.svg"
+                }
+            },
+            {
+                "command": "novix.debugCurrentFile",
+                "title": "NOVIX: Debug Current File",
+                "icon": {
+                    "light": "./icons/debug.svg",
+                    "dark": "./icons/debug.svg"
+                }
+            },
+            {
+                "command": "novix.formatDocument",
+                "title": "NOVIX: Format Document"
+            }
+        ],
+        "configuration": {
+            "title": "NOVIX",
+            "properties": {
+                "novix.runtimePath": {
+                    "type": "string",
+                    "default": "novix",
+                    "description": "NOVIX standalone runtime command or full path to novix.exe used by Run Current File."
                 },
-    "categories":  [
-                       "Programming Languages"
-                   ],
-    "contributes":  {
-                        "breakpoints":  [
-                                            {
-                                                "language":  "novix"
-                                            }
-                                        ],
-                        "languages":  [
-                                          {
-                                              "id":  "novix",
-                                              "aliases":  [
-                                                              "NOVIX",
-                                                              "novix"
-                                                          ],
-                                              "extensions":  [
-                                                                 ".nvx"
-                                                             ],
-                                              "configuration":  "./language-configuration.json"
-                                          }
-                                      ],
-                        "grammars":  [
-                                         {
-                                             "language":  "novix",
-                                             "scopeName":  "source.novix",
-                                             "path":  "./syntaxes/novix.tmLanguage.json"
-                                         }
-                                     ],
-                        "snippets":  [
-                                         {
-                                             "language":  "novix",
-                                             "path":  "./snippets/novix.json"
-                                         }
-                                     ],
-                        "iconThemes":  [
-                                           {
-                                               "id":  "novix-icons",
-                                               "label":  "NOVIX Icons",
-                                               "path":  "./novix-icon-theme.json"
-                                           }
-                                       ],
-                        "commands":  [
-                                         {
-                                             "command":  "novix.showSuggestions",
-                                             "title":  "NOVIX: Show Code Suggestions"
-                                         },
-                                         {
-                                             "command":  "novix.runCurrentFile",
-                                             "title":  "NOVIX: Run Current File",
-                                             "icon":  {
-                                                          "light":  "./icons/run.svg",
-                                                          "dark":  "./icons/run.svg"
-                                                      }
-                                         },
-                                         {
-                                             "command":  "novix.debugCurrentFile",
-                                             "title":  "NOVIX: Debug Current File",
-                                             "icon":  {
-                                                          "light":  "./icons/debug.svg",
-                                                          "dark":  "./icons/debug.svg"
-                                                      }
-                                         },
-                                         {
-                                             "command":  "novix.formatDocument",
-                                             "title":  "NOVIX: Format Document"
-                                         }
-                                     ],
-                        "configuration":  {
-                                              "title":  "NOVIX",
-                                              "properties":  {
-                                                                 "novix.interpreterPath":  {
-                                                                                               "type":  "string",
-                                                                                               "default":  "python",
-                                                                                               "description":  "Python executable used to launch the NOVIX interpreter."
-                                                                                           },
-                                                                 "novix.interpreterFile":  {
-                                                                                               "type":  "string",
-                                                                                               "default":  "novix.py",
-                                                                                               "description":  "NOVIX interpreter script path, absolute or relative to the workspace folder."
-                                                                                           },
-                                                                 "novix.formatter.tabSize":  {
-                                                                                                 "type":  "number",
-                                                                                                 "default":  4,
-                                                                                                 "minimum":  1,
-                                                                                                 "maximum":  8,
-                                                                                                 "description":  "Indentation width used by the NOVIX formatter."
-                                                                                             },
-                                                                 "novix.formatter.insertSpaces":  {
-                                                                                                      "type":  "boolean",
-                                                                                                      "default":  true,
-                                                                                                      "description":  "Use spaces instead of tabs for NOVIX indentation."
-                                                                                                  },
-                                                                 "novix.languageServerPath":  {
-                                                                                                  "type":  "string",
-                                                                                                  "default":  "",
-                                                                                                  "description":  "Optional path to novix-language-server.js for external LSP clients."
-                                                                                              }
-                                                             }
-                                          },
-                        "keybindings":  [
-                                            {
-                                                "command":  "novix.runCurrentFile",
-                                                "key":  "ctrl+f5",
-                                                "when":  "editorLangId == novix"
-                                            },
-                                            {
-                                                "command":  "novix.debugCurrentFile",
-                                                "key":  "ctrl+alt+f5",
-                                                "when":  "editorLangId == novix"
-                                            },
-                                            {
-                                                "command":  "novix.formatDocument",
-                                                "key":  "shift+alt+f",
-                                                "when":  "editorLangId == novix"
-                                            }
-                                        ],
-                        "menus":  {
-                                      "editor/title":  [
-                                                           {
-                                                               "command":  "novix.runCurrentFile",
-                                                               "when":  "editorLangId == novix",
-                                                               "group":  "navigation"
-                                                           },
-                                                           {
-                                                               "command":  "novix.debugCurrentFile",
-                                                               "when":  "editorLangId == novix",
-                                                               "group":  "navigation"
-                                                           }
-                                                       ]
-                                  },
-                        "debuggers":  [
-                                          {
-                                              "type":  "novix",
-                                              "label":  "NOVIX Debugger",
-                                              "languages":  [
-                                                                "novix"
-                                                            ],
-                                              "runtime":  "python",
-                                              "configurationAttributes":  {
-                                                                              "launch":  {
-                                                                                             "required":  [
-                                                                                                              "program"
-                                                                                                          ],
-                                                                                             "properties":  {
-                                                                                                                "program":  {
-                                                                                                                                "type":  "string",
-                                                                                                                                "description":  "NOVIX .nvx file to debug."
-                                                                                                                            }
-                                                                                                            }
-                                                                                         }
-                                                                          },
-                                              "initialConfigurations":  [
-                                                                            {
-                                                                                "type":  "novix",
-                                                                                "request":  "launch",
-                                                                                "name":  "Debug NOVIX",
-                                                                                "program":  "${file}"
-                                                                            }
-                                                                        ],
-                                              "configurationSnippets":  [
-                                                                            {
-                                                                                "label":  "NOVIX: Debug current file",
-                                                                                "description":  "Start the NOVIX source debugger",
-                                                                                "body":  {
-                                                                                             "type":  "novix",
-                                                                                             "request":  "launch",
-                                                                                             "name":  "Debug NOVIX",
-                                                                                             "program":  "${file}"
-                                                                                         }
-                                                                            }
-                                                                        ]
-                                          }
-                                      ]
-                    },
-    "main":  "./extension.js",
-    "activationEvents":  [
-                             "onDebugResolve:novix",
-                             "onDebug",
-                             "onLanguage:novix",
-                             "onCommand:novix.runCurrentFile",
-                             "onCommand:novix.debugCurrentFile",
-                             "onCommand:novix.formatDocument"
-                         ],
-    "repository":  {
-                       "type":  "git",
-                       "url":  "https://github.com/Shubh-2202/NOVIX.git"
-                   },
-    "icon":  "icons/novix-marketplace.png"
+                "novix.formatter.tabSize": {
+                    "type": "number",
+                    "default": 4,
+                    "minimum": 1,
+                    "maximum": 8,
+                    "description": "Indentation width used by the NOVIX formatter."
+                },
+                "novix.formatter.insertSpaces": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Use spaces instead of tabs for NOVIX indentation."
+                },
+                "novix.languageServerPath": {
+                    "type": "string",
+                    "default": "",
+                    "description": "Optional path to novix-language-server.js for external LSP clients."
+                },
+                "novix.debugAdapterPath": {
+                    "type": "string",
+                    "default": "",
+                    "description": "Optional full path to a custom NOVIX debug adapter executable. The bundled adapter is used by default."
+                }
+            }
+        },
+        "keybindings": [
+            {
+                "command": "novix.runCurrentFile",
+                "key": "ctrl+f5",
+                "when": "editorLangId == novix"
+            },
+            {
+                "command": "novix.debugCurrentFile",
+                "key": "ctrl+alt+f5",
+                "when": "editorLangId == novix"
+            },
+            {
+                "command": "novix.formatDocument",
+                "key": "shift+alt+f",
+                "when": "editorLangId == novix"
+            }
+        ],
+        "menus": {
+            "editor/title": [
+                {
+                    "command": "novix.runCurrentFile",
+                    "when": "editorLangId == novix",
+                    "group": "navigation"
+                },
+                {
+                    "command": "novix.debugCurrentFile",
+                    "when": "editorLangId == novix",
+                    "group": "navigation"
+                }
+            ]
+        },
+        "debuggers": [
+            {
+                "type": "novix",
+                "label": "NOVIX Debugger",
+                "languages": [
+                    "novix"
+                ],
+                "configurationAttributes": {
+                    "launch": {
+                        "required": [
+                            "program"
+                        ],
+                        "properties": {
+                            "program": {
+                                "type": "string",
+                                "description": "NOVIX .nvx file to debug."
+                            }
+                        }
+                    }
+                },
+                "initialConfigurations": [
+                    {
+                        "type": "novix",
+                        "request": "launch",
+                        "name": "Debug NOVIX",
+                        "program": "${file}"
+                    }
+                ],
+                "configurationSnippets": [
+                    {
+                        "label": "NOVIX: Debug current file",
+                        "description": "Start the NOVIX source debugger",
+                        "body": {
+                            "type": "novix",
+                            "request": "launch",
+                            "name": "Debug NOVIX",
+                            "program": "${file}"
+                        }
+                    }
+                ]
+            }
+        ]
+    },
+    "main": "./extension.js",
+    "activationEvents": [
+        "onDebugResolve:novix",
+        "onDebug",
+        "onLanguage:novix",
+        "onCommand:novix.runCurrentFile",
+        "onCommand:novix.debugCurrentFile",
+        "onCommand:novix.formatDocument"
+    ],
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/Shubh-2202/NOVIX.git"
+    },
+    "icon": "icons/novix-marketplace.png"
 }

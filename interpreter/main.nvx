@@ -1,8 +1,2 @@
 import novix.stdf
-
-fn add(a,b){
-    c=a+b
-    out(c)
-}
-
-add(10,20)
+out('shubh')

@@ -102,7 +102,10 @@ class Adapter:
             program_path.read_text(encoding="utf-8").splitlines()
         )
 
-        runtime_path = Path(__file__).with_name("novix_debug_runtime.py")
+        # In a PyInstaller one-file build, bundled data files are extracted
+        # under sys._MEIPASS. In source/development mode, use the adjacent file.
+        bundle_root = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+        runtime_path = bundle_root / "novix_debug_runtime.py"
         if not runtime_path.is_file():
             raise FileNotFoundError(
                 f"novix_debug_runtime.py was not found beside novix_dap.py: "
