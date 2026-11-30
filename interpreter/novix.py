@@ -91,12 +91,13 @@ class NovixClass:
     def __init__(self, name, fields, methods, constructor=None, parent=None,
                  field_visibility=None, static_properties=None, static_methods=None,
                  is_abstract=False, interfaces=None, abstract_methods=None,
-                 method_overloads=None, static_overloads=None):
+                 method_overloads=None, static_overloads=None, parents=None):
         self.name = name
         self.fields = fields
         self.methods = methods
         self.constructor = constructor
         self.parent = parent
+        self.parents = list(parents) if parents is not None else ([parent] if parent is not None else [])
         self.field_visibility = field_visibility or {}
         self.static_properties = static_properties or {}
         self.static_methods = static_methods or {}
@@ -568,6 +569,9 @@ def evaluate_node(node):
             return None
         if node.id in VARIABLES:
             return VARIABLES[node.id]
+        current_object = VARIABLES.get("this") if VARIABLES is not None else None
+        if isinstance(current_object, NovixObject) and node.id in current_object.properties:
+            return current_object.properties[node.id]
         raise NameError(f"Variable '{node.id}' not defined")
 
     if isinstance(node, ast.List):
@@ -1482,10 +1486,22 @@ def execute_statement(line):
         obj.properties[property_name] = calculate(value_expression)
         return
 
+    # Typed variable declaration: name : Type = expression
+    typed_match = re.fullmatch(r"([A-Za-z_]\w*)\s*:\s*[A-Za-z_]\w*\s*=\s*(.+)", line)
+    if typed_match:
+        name, expression = typed_match.groups()
+        VARIABLES[name] = calculate(expression)
+        return
+
     match = re.fullmatch(r'([a-zA-Z_]\w*)\s*=\s*(.+)', line)
     if match:
         name, expression = match.groups()
-        VARIABLES[name] = calculate(expression)
+        value = calculate(expression)
+        current_object = VARIABLES.get("this") if VARIABLES is not None else None
+        if isinstance(current_object, NovixObject) and name in current_object.properties and name not in VARIABLES:
+            current_object.properties[name] = value
+        else:
+            VARIABLES[name] = value
         return
 
     calculate(line)
@@ -1536,26 +1552,39 @@ def execute_block(lines):
 
         # CLASS DECLARATION: optional abstract, inheritance and interfaces.
         class_match = re.fullmatch(
-            r"(?:(abstract)\s+)?class\s+([A-Za-z_]\w*)(?:\s+inherits\s+([A-Za-z_]\w*))?(?:\s+implements\s+([A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)*))?\s*\{",
+            r"(?:(abstract)\s+)?class\s+([A-Za-z_]\w*)(?:\s+inherits\s+([A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)*))?(?:\s+implements\s+([A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)*))?\s*\{",
             line
         )
         if class_match:
-            abstract_keyword, class_name, parent_name, interface_text = class_match.groups()
+            abstract_keyword, class_name, parent_text, interface_text = class_match.groups()
             is_abstract_class = bool(abstract_keyword)
-            parent_class = None
-            if parent_name:
-                if parent_name not in VARIABLES:
-                    raise NameError(f"Parent class '{parent_name}' is not defined")
-                parent_class = VARIABLES[parent_name]
-                if not isinstance(parent_class, NovixClass):
-                    raise TypeError(f"'{parent_name}' is not a class")
-                ancestor = parent_class
-                while ancestor is not None:
-                    if ancestor.name == class_name:
-                        raise SyntaxError(f"Circular inheritance involving '{class_name}'")
-                    ancestor = ancestor.parent
+            parent_classes = []
+            if parent_text:
+                for parent_name in [part.strip() for part in parent_text.split(",")]:
+                    if parent_name not in VARIABLES:
+                        raise NameError(f"Parent class '{parent_name}' is not defined")
+                    parent_class_item = VARIABLES[parent_name]
+                    if not isinstance(parent_class_item, NovixClass):
+                        raise TypeError(f"'{parent_name}' is not a class")
+                    pending = [parent_class_item]
+                    seen_ancestors = set()
+                    while pending:
+                        ancestor = pending.pop()
+                        if id(ancestor) in seen_ancestors:
+                            continue
+                        seen_ancestors.add(id(ancestor))
+                        if ancestor.name == class_name:
+                            raise SyntaxError(f"Circular inheritance involving '{class_name}'")
+                        pending.extend(getattr(ancestor, "parents", [ancestor.parent] if ancestor.parent else []))
+                    if parent_class_item not in parent_classes:
+                        parent_classes.append(parent_class_item)
+            parent_class = parent_classes[0] if parent_classes else None
 
-            implemented_interfaces = list(parent_class.interfaces) if parent_class else []
+            implemented_interfaces = []
+            for inherited_parent in parent_classes:
+                for inherited_interface in inherited_parent.interfaces:
+                    if inherited_interface not in implemented_interfaces:
+                        implemented_interfaces.append(inherited_interface)
             if interface_text:
                 for interface_name in [part.strip() for part in interface_text.split(",")]:
                     if interface_name not in VARIABLES or not isinstance(VARIABLES[interface_name], NovixInterface):
@@ -1565,19 +1594,22 @@ def execute_block(lines):
                         implemented_interfaces.append(interface_def)
             class_body, class_end = get_block(lines, i)
             # Copy inherited members first. Child declarations can override them.
-            fields = dict(parent_class.fields) if parent_class else {}
-            methods = dict(parent_class.methods) if parent_class else {}
-            field_visibility = dict(parent_class.field_visibility) if parent_class else {}
-            field_owners = dict(parent_class.field_owners) if parent_class else {}
-            static_properties = dict(parent_class.static_properties) if parent_class else {}
-            static_methods = dict(parent_class.static_methods) if parent_class else {}
-            method_overloads = {
-                name: list(items) for name, items in (parent_class.method_overloads.items() if parent_class else [])
-            }
-            static_overloads = {
-                name: list(items) for name, items in (parent_class.static_overloads.items() if parent_class else [])
-            }
-            abstract_methods = dict(parent_class.abstract_methods) if parent_class else {}
+            # Left-to-right parent precedence: first parent wins conflicts.
+            fields, methods, field_visibility, field_owners = {}, {}, {}, {}
+            static_properties, static_methods = {}, {}
+            method_overloads, static_overloads, abstract_methods = {}, {}, {}
+            for inherited_parent in reversed(parent_classes):
+                fields.update(inherited_parent.fields)
+                methods.update(inherited_parent.methods)
+                field_visibility.update(inherited_parent.field_visibility)
+                field_owners.update(getattr(inherited_parent, "field_owners", {}))
+                static_properties.update(inherited_parent.static_properties)
+                static_methods.update(inherited_parent.static_methods)
+                for inherited_name, inherited_items in inherited_parent.method_overloads.items():
+                    method_overloads[inherited_name] = list(inherited_items)
+                for inherited_name, inherited_items in inherited_parent.static_overloads.items():
+                    static_overloads[inherited_name] = list(inherited_items)
+                abstract_methods.update(inherited_parent.abstract_methods)
             constructor = None
             declared_fields = set()
             declared_methods = set()
@@ -1695,18 +1727,18 @@ def execute_block(lines):
                     _, static_field_name, static_default = static_field_match.groups()
                     if static_field_name in static_properties:
                         raise SyntaxError(f"Duplicate static property: {static_field_name}")
-                    static_properties[static_field_name] = static_default
+                    static_properties[static_field_name] = static_default.strip().rstrip(";").strip()
                     j += 1
                     continue
 
-                field_match = re.fullmatch(r"(?:(public|private|protected)\s+)?([A-Za-z_]\w*)\s*=\s*(.+)", member_line)
+                field_match = re.fullmatch(r"(?:(public|private|protected)\s+)?([A-Za-z_]\w*)(?:\s*:\s*[A-Za-z_]\w*)?\s*=\s*(.+)", member_line)
                 if field_match:
                     visibility, field_name, default_expression = field_match.groups()
                     visibility = visibility or "public"
                     if field_name in declared_fields:
                         raise SyntaxError(f"Duplicate property: {field_name}")
                     declared_fields.add(field_name)
-                    fields[field_name] = default_expression
+                    fields[field_name] = default_expression.strip().rstrip(";").strip()
                     field_visibility[field_name] = visibility
                     field_owners[field_name] = None  # assigned to this class below
                     j += 1
@@ -1743,7 +1775,8 @@ def execute_block(lines):
             class_def = NovixClass(
                 class_name, fields, methods, constructor, parent_class, field_visibility,
                 evaluated_static_properties, static_methods, is_abstract_class,
-                implemented_interfaces, abstract_methods, method_overloads, static_overloads
+                implemented_interfaces, abstract_methods, method_overloads, static_overloads,
+                parents=parent_classes
             )
             class_def.field_owners = field_owners
             for field_name in declared_fields:
@@ -2111,7 +2144,7 @@ def format_novix_error(error, filename=None):
 # MAIN
 # ==========================================
 
-NOVIX_VERSION = "2.0.2"
+NOVIX_VERSION = "2.0.3"
 
 
 def print_cli_help():

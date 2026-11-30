@@ -1,0 +1,11 @@
+import novix.stdf
+class Father { fn display() { out('Father') } }
+class Mother { fn display() { out('Mother') } }
+class Child inherits Father,Mother {}
+obj = new Child()
+obj.display()
+class GrandChild inherits Father,Mother {
+    fn display() { out('Child') }
+}
+obj2 = new GrandChild()
+obj2.display()

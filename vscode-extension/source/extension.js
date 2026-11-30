@@ -1055,19 +1055,28 @@ function activate(context) {
             "(?:^|\\n)\\s*(?:let\\s+|var\\s+)?" + escapedReceiver +
             "\\s*(?::\\s*([A-Za-z_]\\w*))?\\s*=(?!=)\\s*([^\\n;]+)", "gm"
           );
-          let assignment, lastAssignment = null;
+          // Preserve the last explicit type annotation even when the variable
+          // is subsequently reassigned through one of its own methods:
+          //   s : string = 'hello'
+          //   s = s.trim()
+          // The latter must not erase the known string type.
+          let assignment, lastAssignment = null, declaredType = "";
+          const cursorOffset = doc.offsetAt(position);
           while ((assignment = assignmentRe.exec(currentSource))) {
-            if (assignment.index < doc.offsetAt(position)) lastAssignment = assignment;
+            if (assignment.index >= cursorOffset) break;
+            lastAssignment = assignment;
+            const annotation = (assignment[1] || "").toLowerCase();
+            if (annotation) declaredType = annotation;
           }
 
-          let receiverType = lastAssignment?.[1]?.toLowerCase() || "";
+          let receiverType = declaredType || lastAssignment?.[1]?.toLowerCase() || "";
           const initializer = lastAssignment?.[2]?.trim() || "";
           if (!receiverType) {
             if (initializer.startsWith("[")) receiverType = "array";
-            else if (/^['\"`]/.test(initializer)) receiverType = "string";
-            else if (/^-?\\d+(?:\\.\\d+)?$/.test(initializer)) receiverType = "number";
+            else if (/^['"`]/.test(initializer)) receiverType = "string";
+            else if (/^-?\d+(?:\.\d+)?$/.test(initializer)) receiverType = "number";
           }
-          if (receiverType === "str" || receiverType === "text") receiverType = "string";
+          if (["str", "text", "char[]"].includes(receiverType)) receiverType = "string";
 
           const methodGroups = {
             array: [
@@ -1091,17 +1100,30 @@ function activate(context) {
               ["uppercase", "Converts text to uppercase", ""],
               ["lowercase", "Converts text to lowercase", ""],
               ["trim", "Removes surrounding whitespace", ""],
+              ["trimStart", "Removes leading whitespace", ""],
+              ["trimEnd", "Removes trailing whitespace", ""],
               ["substring", "Extracts part of a string", "start, end"],
               ["replace", "Replaces matching text", "old, new"],
               ["split", "Splits text into an array", "separator"],
-              ["join", "Joins string elements", "separator"],
+              ["join", "Joins string elements", "array"],
               ["repeat", "Repeats text", "count"],
               ["reverse", "Returns the reversed string", ""],
-              ["pad", "Pads a string to a target length", "length"],
+              ["padStart", "Pads the beginning of a string", "length, fill"],
+              ["padEnd", "Pads the end of a string", "length, fill"],
               ["contains", "Checks whether text is present", "text"],
               ["count", "Counts occurrences of text", "text"],
               ["startsWith", "Checks the beginning of a string", "text"],
-              ["endsWith", "Checks the ending of a string", "text"]
+              ["endsWith", "Checks the ending of a string", "text"],
+              ["indexOf", "Finds the first position of text", "text"],
+              ["lastIndexOf", "Finds the last position of text", "text"],
+              ["charAt", "Returns the character at an index", "index"],
+              ["isEmpty", "Checks whether the string is empty", ""],
+              ["toInt", "Converts the string to an integer", ""],
+              ["toDouble", "Converts the string to a decimal number", ""],
+              ["capitalize", "Capitalizes the first character", ""],
+              ["isDigit", "Checks whether all characters are digits", ""],
+              ["isAlpha", "Checks whether all characters are letters", ""],
+              ["isNumeric", "Checks whether the string is numeric", ""]
             ]
           };
 
@@ -1161,9 +1183,6 @@ function activate(context) {
     }
     await editor.document.save();
     const path = require('path');
-    const fs = require('fs');
-    const workspace = vscode.workspace.getWorkspaceFolder(editor.document.uri);
-    const workspaceRoot = workspace ? workspace.uri.fsPath : path.dirname(editor.document.uri.fsPath);
     const config = vscode.workspace.getConfiguration('novix');
     const runtimePath = config.get('runtimePath', 'novix');
     // Use the standalone NOVIX CLI installed by the All-in-One installer.
@@ -1182,10 +1201,11 @@ function activate(context) {
     }
     novixRunnerTerminal.show(true);
 
+    // Keep the integrated terminal clean: invoke the configured runtime directly.
+    // PowerShell resolves `novix` from PATH, or accepts an absolute runtimePath.
     const psQuote = value => "'" + String(value).replace(/'/g, "''") + "'";
-    const missingMessage = `NOVIX runtime '${runtimePath}' was not found. Re-run the NOVIX All-in-One installer, restart VS Code, or set novix.runtimePath to the full path of novix.exe.`;
     novixRunnerTerminal.sendText(
-      `Set-Location -LiteralPath ${psQuote(sourceDirectory)}; $novix = Get-Command -Name ${psQuote(runtimePath)} -CommandType Application -ErrorAction SilentlyContinue; if ($null -eq $novix) { Write-Error ${psQuote(missingMessage)} } else { & $($novix.Source) ${psQuote(editor.document.uri.fsPath)} }`
+      `Set-Location -LiteralPath ${psQuote(sourceDirectory)}; & ${psQuote(runtimePath)} ${psQuote(editor.document.uri.fsPath)}`
     );
   });
   context.subscriptions.push(runCommand);
